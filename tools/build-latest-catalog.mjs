@@ -60,16 +60,30 @@ const DEAD_URLS_PATH = arg('dead-urls', firstExisting([
 
 async function readJson(source) {
   if (source.startsWith('http://') || source.startsWith('https://')) {
+    const urls = [source];
+    if (source.startsWith('https://raw.githubusercontent.com/Pandee69420/DrakeGFX/master/')) {
+      urls.push(source.replace(
+        'https://raw.githubusercontent.com/Pandee69420/DrakeGFX/master/',
+        'https://github.com/Pandee69420/DrakeGFX/raw/master/',
+      ));
+    }
     let last;
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        const res = await fetch(source, { headers: { 'User-Agent': 'SkinForge-catalog-builder/2.0' } });
-        if (!res.ok) throw new Error(`HTTP ${res.status} for ${source}`);
-        return JSON.parse(await res.text());
-      } catch (e) {
-        last = e;
-        if (attempt < 3) await new Promise(r => setTimeout(r, 1500 * attempt));
+    // GitHub's raw CDN occasionally returns a transient 5xx; retry each URL
+    // with increasing backoff before giving up on a scheduled refresh.
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, {
+            headers: { 'User-Agent': 'SkinForge-catalog-builder/2.0' },
+            signal: AbortSignal.timeout(30000),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+          return JSON.parse(await res.text());
+        } catch (e) {
+          last = e;
+        }
       }
+      if (attempt < 6) await new Promise(r => setTimeout(r, 2000 * attempt));
     }
     throw last;
   }
