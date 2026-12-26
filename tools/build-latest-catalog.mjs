@@ -269,52 +269,39 @@ for (const dh of heroesJson) {
       }
     } else {
       const currentUrl = String(skin.url || '').trim();
-      const isTarget = skin.packRole === 'target' || skin.packRole === '';
-      let primaryUsable = isSupportedPackUrl(currentUrl) && !deadUrls.has(currentUrl);
+      const existingAlts = (Array.isArray(skin.alternates) ? skin.alternates : [])
+        .map(u => String(u || '').trim())
+        .filter(u => isSupportedPackUrl(u) && !deadUrls.has(u));
+      const knownUrls = [...new Set([currentUrl, ...existingAlts, ...allSources.map(s => s.url)]
+        .filter(u => isSupportedPackUrl(u) && !deadUrls.has(u)))];
+      const primaryUsable = isSupportedPackUrl(currentUrl) && !deadUrls.has(currentUrl);
       let alternateUrls = [];
 
-      if (isTarget) {
-        if (primaryUsable) {
-          // Keep the known primary; attach every other working source as a fallback.
-          alternateUrls = allSources.map(s => s.url).filter(u => u !== currentUrl);
-        } else if (allSources.length > 0) {
-          // The old link was an image, dead or on an unsupported host.
-          const replacement = allSources[0].url;
-          if (currentUrl) replacedPrimaries.push({ hero: hero.name, skin: skin.name, from: currentUrl, to: replacement });
-          skin.url = replacement;
-          skin.urlKind = 'default';
-          skin.packRole = 'target';
-          alternateUrls = allSources.slice(1).map(s => s.url);
-          newSourceCount++;
-        } else if (currentUrl) {
-          // Dead link with no fallback: don't advertise a pack that cannot be fetched.
-          clearedUnavailable.push({ hero: hero.name, skin: skin.name, url: currentUrl });
-          skin.url = '';
-          skin.urlKind = 'none';
-          skin.packRole = '';
-          skin.flags = [...new Set([...(skin.flags || []), 'source-offline'])];
-        }
-      } else if (!currentUrl && allSources.length > 0) {
-        // Catalog-only entry that now has a default-base target source.
-        skin.url = allSources[0].url;
-        skin.urlKind = 'default';
-        skin.packRole = 'target';
-        alternateUrls = allSources.slice(1).map(s => s.url);
-        newSourceCount++;
-        filledUrls.push({ hero: hero.name, skin: skin.name });
-      } else if (!isTarget && skin.urlKind === 'default' && !primaryUsable) {
-        // A default-skin backup whose only link died: use a working default-base
-        // target source if one exists, otherwise stop advertising it as ready.
-        if (allSources.length > 0) {
-          const replacement = allSources[0].url;
-          if (currentUrl) replacedPrimaries.push({ hero: hero.name, skin: skin.name, from: currentUrl, to: replacement });
-          skin.url = replacement;
-          skin.urlKind = 'default';
-          skin.packRole = 'target';
-          alternateUrls = allSources.slice(1).map(s => s.url);
-          newSourceCount++;
-        } else if (currentUrl) {
-          clearedUnavailable.push({ hero: hero.name, skin: skin.name, url: currentUrl });
+      // Only manage direct/default entries here; skin-to-skin compatibility entries
+      // keep their own URL semantics.
+      if (skin.urlKind === 'default' || !currentUrl) {
+        if (knownUrls.length > 0) {
+          // Keep a live primary. If it is dead (or was an image/unsupported host),
+          // promote the best known fallback instead of advertising a broken link.
+          const primary = primaryUsable ? currentUrl : knownUrls[0];
+          if (!primaryUsable) {
+            if (currentUrl) {
+              replacedPrimaries.push({ hero: hero.name, skin: skin.name, from: currentUrl, to: primary });
+            } else {
+              filledUrls.push({ hero: hero.name, skin: skin.name });
+            }
+            newSourceCount++;
+          }
+          if (!primaryUsable || skin.urlKind !== 'default') {
+            skin.url = primary;
+            skin.urlKind = 'default';
+            skin.packRole = 'target';
+          }
+          alternateUrls = knownUrls.filter(u => u !== primary);
+        } else if (currentUrl || existingAlts.length > 0) {
+          // No live source left: stop advertising it as ready until the catalog
+          // update picks up a new source.
+          if (currentUrl) clearedUnavailable.push({ hero: hero.name, skin: skin.name, url: currentUrl });
           skin.url = '';
           skin.urlKind = 'none';
           skin.packRole = '';
