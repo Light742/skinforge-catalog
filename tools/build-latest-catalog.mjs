@@ -163,6 +163,33 @@ function usableSources(list, deadUrls) {
   return out.sort((a, b) => sourceRank(a.url) - sourceRank(b.url) || a.url.localeCompare(b.url));
 }
 
+// Prefer sources whose uploader label says they are the newest/default-base
+// build. This fixes old base-catalog mix-ups (e.g. Balmond's Razor Edge and
+// Vulcan Lionheart were swapped) and promotes "NEW UPDATE"/"REVAMPED" packs
+// over stale primaries when a curated default-base source exists.
+function freshnessScore(name) {
+  const n = String(name || '').toLowerCase();
+  let score = 0;
+  if (n.includes('new update')) score += 6;
+  if (n.includes('update')) score += 4;
+  if (n.includes('revamp')) score += 4;
+  if (n.includes('latest')) score += 3;
+  if (/\bv[23]\b/.test(n)) score += 2;
+  if (n.includes('default')) score += 1;
+  return score;
+}
+
+function preferredDefaultSource(allSources, currentUrl) {
+  if (!Array.isArray(allSources) || allSources.length === 0) return null;
+  const scored = allSources.map((s, index) => ({ ...s, index, score: freshnessScore(s.name) }));
+  const maxScore = Math.max(...scored.map(s => s.score));
+  const top = scored.filter(s => s.score === maxScore);
+  const current = scored.find(s => s.url === currentUrl);
+  if (current && current.score === maxScore) return current.url;
+  // Among equally fresh sources, DrakeGFX generally lists the newest last.
+  return top[top.length - 1].url;
+}
+
 function isInjectable(skin) {
   if (!skin || skin.urlKind !== 'default') return false;
   const url = String(skin.url || '');
@@ -232,6 +259,7 @@ const clearedUnavailable = [];
 const latestTagged = [];
 let newSourceCount = 0;
 let altSourceCount = 0;
+let reprioritizedCount = 0;
 
 for (const dh of heroesJson) {
   const heroKey = norm(dh.name);
@@ -314,7 +342,30 @@ for (const dh of heroesJson) {
       // Only manage direct/default entries here; skin-to-skin compatibility entries
       // keep their own URL semantics.
       if (skin.urlKind === 'default' || !currentUrl) {
-        if (knownUrls.length > 0) {
+        const isBackupWithLiveUrl = currentUrl && skin.packRole === 'backup';
+        const preferred = isBackupWithLiveUrl ? null : preferredDefaultSource(allSources, currentUrl);
+        if (preferred) {
+          // Curated default-base source wins over an inherited base-catalog link.
+          // Keep the old primary and every other source as fallbacks.
+          if (preferred !== currentUrl) {
+            if (currentUrl) {
+              reprioritizedCount++;
+            } else {
+              filledUrls.push({ hero: hero.name, skin: skin.name });
+              newSourceCount++;
+            }
+          }
+          skin.url = preferred;
+          skin.urlKind = 'default';
+          skin.packRole = 'target';
+          const ordered = [...new Set([
+            preferred,
+            ...(currentUrl ? [currentUrl] : []),
+            ...allSources.map(s => s.url),
+            ...existingAlts,
+          ].filter(u => isSupportedPackUrl(u) && !deadUrls.has(u)))];
+          alternateUrls = ordered.filter(u => u !== preferred);
+        } else if (knownUrls.length > 0) {
           // Keep a live primary. If it is dead (or was an image/unsupported host),
           // promote the best known fallback instead of advertising a broken link.
           const primary = primaryUsable ? currentUrl : knownUrls[0];
@@ -352,6 +403,50 @@ for (const dh of heroesJson) {
         latestTagged.push({ hero: hero.name, skin: skin.name });
       }
     }
+  }
+}
+
+// Verified against the actual bundle strings:
+//   Balmond_razor_edge.zip  -> fuwang_skin08 (Razor Edge)
+//   balmond-collector-titans.zip -> fuwang_skin10 (Vulcan Lionheart)
+// The old Lumina base had these two primary URLs swapped. Pin the verified
+// GitHub packs as primaries and keep only matching sources as fallbacks.
+{
+  const balmond = outHeroes.find(h => norm(h.name) === 'balmond');
+  const razor = balmond?.skins.find(s => norm(s.name) === 'razoredge');
+  const vulcan = balmond?.skins.find(s => norm(s.name) === 'vulcanlionheart');
+  if (razor) {
+    razor.url = 'https://github.com/RyuDevGFX/version2/raw/main/Version_2.8/Upcoming%20Skin/Balmond_razor_edge.zip';
+    razor.urlKind = 'default';
+    razor.packRole = 'target';
+    razor.alternates = ['https://sfile.co/7E5KCYGc3C3'];
+  }
+  if (vulcan) {
+    vulcan.url = 'https://github.com/RyuDevGFX/updated-skin-v2/raw/main/balmond-collector-titans.zip';
+    vulcan.urlKind = 'default';
+    vulcan.packRole = 'target';
+    vulcan.alternates = [
+      'https://sfile.co/6nVJ5bj26od',
+      'https://sfile.co/OHcLEKV1elY',
+      'https://sfile.co/U3If7bz0Hn7',
+    ];
+  }
+}
+
+// "Celestial Guardian" is the older/alternate name for the same Tigreal
+// Collector skin as "Celestial General" (both packs use in-game skin09 and
+// share identical assets). Keep the old entry for existing records, but point
+// it at the same newest default-base sources as Celestial General.
+{
+  const tigreal = outHeroes.find(h => norm(h.name) === 'tigreal');
+  const general = tigreal?.skins.find(s => norm(s.name) === 'celestialgeneral');
+  const guardian = tigreal?.skins.find(s => norm(s.name) === 'celestialguardian');
+  if (general && guardian && general.url) {
+    guardian.url = general.url;
+    guardian.urlKind = general.urlKind;
+    guardian.packRole = general.packRole;
+    guardian.alternates = [...(general.alternates || [])];
+    guardian.flags = [...new Set([...(guardian.flags || []), ...(general.flags || [])])];
   }
 }
 
@@ -393,6 +488,7 @@ console.log(JSON.stringify({
   replacedPrimaries,
   clearedUnavailable,
   latestTaggedCount: latestTagged.length,
+  reprioritizedCount,
   withAlternates,
   multiSource,
   deadUrlsLoaded: deadUrls.size,
