@@ -178,7 +178,13 @@ if (!Array.isArray(base.heroes)) throw new Error('Base catalog has no heroes arr
 
 const deadUrls = new Set(DEAD_URLS_PATH ? (await readJson(DEAD_URLS_PATH) || []) : []);
 const codenameMap = CODENAMES_PATH ? (await readJson(CODENAMES_PATH) || {}) : {};
-const codenameByNorm = new Map(Object.entries(codenameMap).map(([name, code]) => [norm(name), code]));
+const codenamesOf = (value) => Array.isArray(value)
+  ? value.map(v => String(v || '').trim()).filter(Boolean)
+  : (String(value || '').trim() ? [String(value).trim()] : []);
+const codenameByNorm = new Map(
+  Object.entries(codenameMap).map(([name, codes]) => [norm(name), codenamesOf(codes)]),
+);
+const codenamesFor = (name) => codenamesOf(codenameMap[name] ?? codenameByNorm.get(norm(name)));
 
 let heroesJson, sourcesJson, releasesJson;
 if (DRAKE_ROOT) {
@@ -192,15 +198,24 @@ if (DRAKE_ROOT) {
   releasesJson = await readJson(`${DRAKE_RAW}/tools/skin_releases.json`);
 }
 
-const outHeroes = base.heroes.map(h => ({
-  ...h,
-  codename: h.codename || codenameMap[h.name] || codenameByNorm.get(norm(h.name)) || '',
-  skins: (h.skins || []).map(s => ({
-    ...s,
-    flags: [...(s.flags || [])],
-    alternates: Array.isArray(s.alternates) ? [...s.alternates] : [],
-  })),
-}));
+const outHeroes = base.heroes.map(h => {
+  const codes = codenamesFor(h.name);
+  const aliases = [...new Set([
+    ...codes,
+    ...(Array.isArray(h.codenameAliases) ? h.codenameAliases : []),
+    ...(codes.length ? [] : [h.codename]),
+  ].map(v => String(v || '').trim()).filter(Boolean))];
+  return {
+    ...h,
+    codename: codes[0] || h.codename || '',
+    codenameAliases: aliases,
+    skins: (h.skins || []).map(s => ({
+      ...s,
+      flags: [...(s.flags || [])],
+      alternates: Array.isArray(s.alternates) ? [...s.alternates] : [],
+    })),
+  };
+});
 const heroByName = new Map(outHeroes.map(h => [norm(h.name), h]));
 const usedHeroIds = new Set(outHeroes.map(h => h.id));
 let nextHeroId = Math.max(0, ...usedHeroIds) + 1;
@@ -231,14 +246,19 @@ for (const dh of heroesJson) {
       lane: laneFor(dh.lanes),
       portrait: drakeImage(dh.banner),
       skins: [],
-      codename: codenameMap[dh.name] || codenameByNorm.get(heroKey) || '',
+      codename: codenamesFor(dh.name)[0] || '',
+      codenameAliases: codenamesFor(dh.name),
     };
     usedHeroIds.add(hero.id);
     outHeroes.push(hero);
     heroByName.set(heroKey, hero);
     addedHeroes.push({ id: hero.id, name: hero.name, slug: dh.slug });
-  } else if (!hero.codename) {
-    hero.codename = codenameMap[hero.name] || codenameByNorm.get(heroKey) || '';
+  } else {
+    const codes = codenamesFor(hero.name);
+    if (codes.length) {
+      hero.codename = codes[0];
+      hero.codenameAliases = [...new Set([...codes, ...(hero.codenameAliases || [])])];
+    }
   }
 
   const defaultDrakeSkin = (dh.skins || [])[0];
@@ -344,9 +364,9 @@ const withAlternates = allSkins.filter(s => Array.isArray(s.alternates) && s.alt
 const multiSource = allSkins.filter(s => (Array.isArray(s.alternates) ? s.alternates.length : 0) + (s.url ? 1 : 0) > 1).length;
 
 const out = {
-  version: 3,
+  version: 4,
   generatedAt: new Date().toISOString(),
-  source: 'Lumina/Yuyu base catalog + DrakeGFX roster/skin sources + MLBB wiki hero codenames',
+  source: 'Lumina/Yuyu base catalog + DrakeGFX roster/skin sources + MLBB wiki hero codenames/aliases',
   counts: {
     heroes: outHeroes.length,
     skins: allSkins.length,
@@ -376,7 +396,7 @@ console.log(JSON.stringify({
   withAlternates,
   multiSource,
   deadUrlsLoaded: deadUrls.size,
-  codenamesLoaded: Object.keys(codenameMap).length,
+  codenamesLoaded: Object.values(codenameMap).filter(v => codenamesOf(v).length > 0).length,
 }, null, 2));
 if (addedSkins.length) {
   console.log('\nAdded skins:');
