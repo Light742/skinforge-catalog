@@ -341,7 +341,7 @@ for (const dh of heroesJson) {
 
       // Only manage direct/default entries here; skin-to-skin compatibility entries
       // keep their own URL semantics.
-      if (skin.urlKind === 'default' || !currentUrl) {
+      if (skin.urlKind === 'default' || !currentUrl || (skin.urlKind === 'skinToSkin' && allSources.length > 0)) {
         const isBackupWithLiveUrl = currentUrl && skin.packRole === 'backup';
         const preferred = isBackupWithLiveUrl ? null : preferredDefaultSource(allSources, currentUrl);
         if (preferred) {
@@ -358,6 +358,7 @@ for (const dh of heroesJson) {
           skin.url = preferred;
           skin.urlKind = 'default';
           skin.packRole = 'target';
+          delete skin.compat;
           const ordered = [...new Set([
             preferred,
             ...(currentUrl ? [currentUrl] : []),
@@ -422,13 +423,13 @@ for (const dh of heroesJson) {
     razor.alternates = ['https://sfile.co/7E5KCYGc3C3'];
   }
   if (vulcan) {
-    vulcan.url = 'https://github.com/RyuDevGFX/updated-skin-v2/raw/main/balmond-collector-titans.zip';
+    vulcan.url = 'https://sfile.co/6nVJ5bj26od';
     vulcan.urlKind = 'default';
     vulcan.packRole = 'target';
     vulcan.alternates = [
-      'https://sfile.co/6nVJ5bj26od',
       'https://sfile.co/OHcLEKV1elY',
       'https://sfile.co/U3If7bz0Hn7',
+      'https://github.com/RyuDevGFX/updated-skin-v2/raw/main/balmond-collector-titans.zip',
     ];
   }
 }
