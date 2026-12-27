@@ -57,6 +57,12 @@ const DEAD_URLS_PATH = arg('dead-urls', firstExisting([
   path.join(SCRIPT_DIR, '..', 'catalog-tools', 'dead-urls.json'),
   path.join(process.cwd(), 'dead-urls.json'),
 ]));
+const EXTRA_SOURCES_PATH = arg('extra-sources', firstExisting([
+  path.join(SCRIPT_DIR, 'extra-sources.json'),
+  path.join(SCRIPT_DIR, '..', 'extra-sources.json'),
+  path.join(SCRIPT_DIR, '..', 'catalog-tools', 'extra-sources.json'),
+  path.join(process.cwd(), 'extra-sources.json'),
+]));
 
 async function readJson(source) {
   if (source.startsWith('http://') || source.startsWith('https://')) {
@@ -130,11 +136,13 @@ function laneFor(lanes) {
   return (lanes || []).join(' / ') || 'Flex';
 }
 
-// Hosts the app knows how to download from: GitHub raw/releases directly, and
-// sfile pages via the in-app two-step resolver.
+// Hosts the app knows how to download from: GitHub raw/releases directly, plus
+// sfile.co, modsfire.com, and mediafire.com via in-app resolvers.
 const PACK_HOSTS = new Set([
   'github.com', 'raw.githubusercontent.com',
   'sfile.co', 'www.sfile.co', 'sfile.mobi', 'www.sfile.mobi',
+  'modsfire.com', 'www.modsfire.com',
+  'mediafire.com', 'www.mediafire.com', 'm.mediafire.com',
 ]);
 
 function hostOf(url) {
@@ -147,7 +155,9 @@ function isSupportedPackUrl(url) {
 
 function sourceRank(url) {
   const h = hostOf(url);
-  return (h === 'github.com' || h === 'raw.githubusercontent.com') ? 0 : 1;
+  if (h === 'github.com' || h === 'raw.githubusercontent.com') return 0;
+  if (h.includes('sfile.')) return 1;
+  return 2;
 }
 
 /** Every usable source in DrakeGFX's source list, stable GitHub links first. */
@@ -204,6 +214,7 @@ const base = await readJson(BASE);
 if (!Array.isArray(base.heroes)) throw new Error('Base catalog has no heroes array');
 
 const deadUrls = new Set(DEAD_URLS_PATH ? (await readJson(DEAD_URLS_PATH) || []) : []);
+const extraSourcesList = EXTRA_SOURCES_PATH ? (await readJson(EXTRA_SOURCES_PATH) || []) : [];
 const codenameMap = CODENAMES_PATH ? (await readJson(CODENAMES_PATH) || {}) : {};
 const codenamesOf = (value) => Array.isArray(value)
   ? value.map(v => String(v || '').trim()).filter(Boolean)
@@ -423,14 +434,39 @@ for (const dh of heroesJson) {
     razor.alternates = ['https://sfile.co/7E5KCYGc3C3'];
   }
   if (vulcan) {
-    vulcan.url = 'https://sfile.co/6nVJ5bj26od';
+    // OHcLEKV1elY (98 files) has all 4 CAB-matched hero_fuwang_skin* bundles PLUS
+    // all 23 zzp2_f bone/weapon/head/hair/cape bundles, kuangzhanshi_changzhu,
+    // dazhao_qishou01/02, and sfx_100211.2021.bnk (6nVJ5bj26od was missing 28 files).
+    vulcan.url = 'https://sfile.co/OHcLEKV1elY';
     vulcan.urlKind = 'default';
     vulcan.packRole = 'target';
     vulcan.alternates = [
-      'https://sfile.co/OHcLEKV1elY',
+      'https://sfile.co/6nVJ5bj26od',
+      'https://www.mediafire.com/file/9xiq54fehnfwuw6/Balmond_Titans_-_Default.zip/file',
       'https://sfile.co/U3If7bz0Hn7',
       'https://github.com/RyuDevGFX/updated-skin-v2/raw/main/balmond-collector-titans.zip',
     ];
+  }
+}
+
+// Merge verified missing-skin packs discovered across community GitHub repos
+// and DrakeGFX (extra-sources.json). Only fills skins that do not yet have a
+// working default-base pack (or appends verified alternates).
+let extraFilledCount = 0;
+for (const entry of Array.isArray(extraSourcesList) ? extraSourcesList : []) {
+  const hero = outHeroes.find(h => norm(h.name) === norm(entry.hero));
+  const skin = hero?.skins.find(s => norm(s.name) === norm(entry.skin));
+  const url = String(entry.url || '').trim();
+  if (!skin || !isSupportedPackUrl(url) || deadUrls.has(url)) continue;
+  if (!isInjectable(skin)) {
+    skin.url = url;
+    skin.urlKind = 'default';
+    skin.packRole = entry.isDefault ? 'backup' : 'target';
+    delete skin.compat;
+    skin.flags = (skin.flags || []).filter(f => f !== 'source-offline');
+    extraFilledCount++;
+  } else if (skin.url !== url && !(skin.alternates || []).includes(url)) {
+    skin.alternates = [...(skin.alternates || []), url];
   }
 }
 

@@ -1,0 +1,210 @@
+[
+  {
+    "hero": "Khufra",
+    "skin": "Gentleman Thief",
+    "tier": "Elite Skin",
+    "isDefault": false,
+    "url": "https://sfile.co/5gBPtBm0xGv",
+    "info": "ok(bundles=28,hero=4)"
+  },
+  {
+    "hero": "Alice",
+    "skin": "Steam Glider",
+    "tier": "Starlight Skin",
+    "isDefault": false,
+    "url": "https://github.com/RyuDevGFX/DefaultSkinsGFX/raw/main/Mage/Alice%20Steam%20Glidere.zip",
+    "info": "ok(bundles=6,hero=2)"
+  },
+  {
+    "hero": "Alucard",
+    "skin": "Lone Hero",
+    "tier": "Basic Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/Skin_Folder_Baru/raw/main/ALUCARD%F0%9F%94%B9Lone%20Hero.zip",
+    "info": "ok(bundles=6,hero=2)"
+  },
+  {
+    "hero": "Alucard",
+    "skin": "Empire Agent",
+    "tier": "Limited Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/Skin_Folder_Baru/raw/main/ALUCARD%F0%9F%94%B9Empire%20Agent.zip",
+    "info": "ok(bundles=6,hero=2)"
+  },
+  {
+    "hero": "Balmond",
+    "skin": "Power Source",
+    "tier": "Basic Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/Skin_Folder_Baru/raw/main/BALMOND%F0%9F%94%B9Power%20Source.zip",
+    "info": "ok(bundles=6,hero=2)"
+  },
+  {
+    "hero": "Edith",
+    "skin": "Ancient Guard",
+    "tier": "Default Skin",
+    "isDefault": true,
+    "url": "https://github.com/RyuDevGFX/V53/raw/main/v70/Edith%20Backup.zip",
+    "info": "ok(bundles=48,hero=7)"
+  },
+  {
+    "hero": "Faramis",
+    "skin": "Soul Binder",
+    "tier": "Default Skin",
+    "isDefault": true,
+    "url": "https://github.com/lanz132/1.78/raw/main/FARAMIS%20BACKUP.zip",
+    "info": "ok(bundles=101,hero=3)"
+  },
+  {
+    "hero": "Franco",
+    "skin": "Captain of the Lost",
+    "tier": "Special Skin",
+    "isDefault": false,
+    "url": "https://github.com/RyuDevGFX/UpdatedSkins/raw/main/franco-captain-lost.zip",
+    "info": "ok(bundles=23,hero=3)"
+  },
+  {
+    "hero": "Freya",
+    "skin": "Gladiator",
+    "tier": "Elite Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/Skin_Folder_Baru/raw/main/FREYA%20ELITE.zip",
+    "info": "ok(bundles=27,hero=2)"
+  },
+  {
+    "hero": "Gatotkaca",
+    "skin": "Mighty Legend",
+    "tier": "Default Skin",
+    "isDefault": true,
+    "url": "https://github.com/Hiro161123/Tank/raw/main/BACKUP%20GATOTKACA.zip",
+    "info": "ok(bundles=33,hero=3)"
+  },
+  {
+    "hero": "Granger",
+    "skin": "Bardic Whisper",
+    "tier": "Basic Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/MM_ABC/raw/main/GRANGER%F0%9F%94%B9Bardic%20Whisper.zip",
+    "info": "ok(bundles=8,hero=2)"
+  },
+  {
+    "hero": "Grock",
+    "skin": "Ancient Golem",
+    "tier": "S24 Skin",
+    "isDefault": false,
+    "url": "https://github.com/RyuDevGFX/version2/raw/main/Version_3.13/SKINS_UPDATED/grock-ancient-golem.zip",
+    "info": "ok(bundles=53,hero=4)"
+  },
+  {
+    "hero": "Hayabusa",
+    "skin": "Techie Ninja",
+    "tier": "Elite Skin",
+    "isDefault": false,
+    "url": "https://github.com/RyuDevGFX/DefaultSkinsGFX/raw/main/Assasin/Hayabusa%20Techie%20Ninja.zip",
+    "info": "ok(bundles=35,hero=2)"
+  },
+  {
+    "hero": "Ixia",
+    "skin": "Archlight Outlaw",
+    "tier": "Default Skin",
+    "isDefault": true,
+    "url": "https://github.com/RyuDevGFX/V53/raw/main/v94/Ixia%20Backup.zip",
+    "info": "ok(bundles=59,hero=9)"
+  },
+  {
+    "hero": "Karrie",
+    "skin": "Bladed Mantis",
+    "tier": "Elite Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/MM_ABC/raw/main/KARRIE%20ELITE%F0%9F%94%B9Bladed%20Mantis.zip",
+    "info": "ok(bundles=33,hero=2)"
+  },
+  {
+    "hero": "Khufra",
+    "skin": "Desert Tyrant",
+    "tier": "Default Skin",
+    "isDefault": true,
+    "url": "https://github.com/SourceBMT95/Uptank/raw/main/BACKUP%20KHUFRA%20UPGRADE.zip",
+    "info": "ok(bundles=85,hero=9)"
+  },
+  {
+    "hero": "Kimmy",
+    "skin": "Hoverjet Outrider",
+    "tier": "Default Skin",
+    "isDefault": true,
+    "url": "https://github.com/Yurimihanki/dragon-tamar/raw/main/kimmy%20backup.zip",
+    "info": "ok(bundles=229,hero=15)"
+  },
+  {
+    "hero": "Lancelot",
+    "skin": "Marques of Blades",
+    "tier": "Elite Skin",
+    "isDefault": false,
+    "url": "https://github.com/RyuDevGFX/V53/raw/main/v78/Lancelot%20Marquess%20Of%20Blades.zip",
+    "info": "ok(bundles=29,hero=3)"
+  },
+  {
+    "hero": "Layla",
+    "skin": "Green Flash",
+    "tier": "Basic Skin",
+    "isDefault": false,
+    "url": "https://github.com/XXXRAINIER09/oldhero1/raw/main/old%20layla%20green%20flash.zip",
+    "info": "ok(bundles=25,hero=2)"
+  },
+  {
+    "hero": "Layla",
+    "skin": "Classic Malefic Gunner",
+    "tier": "Basic Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/MM_ABC/raw/main/LAYLA%F0%9F%94%B9Classic%20Malefic%20Gunner.zip",
+    "info": "ok(bundles=3,hero=2)"
+  },
+  {
+    "hero": "Lylia",
+    "skin": "Little Witch",
+    "tier": "Default Skin",
+    "isDefault": true,
+    "url": "https://github.com/RyuDevGFX/skin-to-skin-v2/raw/main/lylia/lylia-backup.zip",
+    "info": "ok(bundles=178,hero=6)"
+  },
+  {
+    "hero": "Phoveus",
+    "skin": "Chains of Sin",
+    "tier": "Default Skin",
+    "isDefault": true,
+    "url": "https://github.com/RyuDevGFX/DefaultSkinsGFX/raw/main/Fighter/Phoveus%20Backup.zip",
+    "info": "ok(bundles=37,hero=2)"
+  },
+  {
+    "hero": "Roger",
+    "skin": "Dark Gent",
+    "tier": "Basic Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/Skin_Folder_Baru/raw/main/ROGER%F0%9F%94%B9Dark%20Gent.zip",
+    "info": "ok(bundles=12,hero=3)"
+  },
+  {
+    "hero": "Roger",
+    "skin": "Anubis",
+    "tier": "Starlight Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/Skin_Folder_Baru/raw/main/ROGER%20STARLIGHT.zip",
+    "info": "ok(bundles=75,hero=3)"
+  },
+  {
+    "hero": "Saber",
+    "skin": "Golden Flash",
+    "tier": "Basic Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/Skin_Folder_Baru/raw/main/SABER%F0%9F%94%B9Golden%20Flash.zip",
+    "info": "ok(bundles=23,hero=2)"
+  },
+  {
+    "hero": "Zilong",
+    "skin": "Loyal Spear",
+    "tier": "First Recharge Skin",
+    "isDefault": false,
+    "url": "https://github.com/BANGMAMET1995/Skin_Folder_Baru/raw/main/ZILONG%F0%9F%94%B9Loyal%20Spear.zip",
+    "info": "ok(bundles=4,hero=2)"
+  }
+]
