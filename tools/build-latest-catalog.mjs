@@ -487,6 +487,34 @@ for (const entry of Array.isArray(extraSourcesList) ? extraSourcesList : []) {
   }
 }
 
+// The early RyuDevGFX Freya M8 / Prime mirrors (built 2026-11-26 before MLBB's
+// 22.1.88 M8 release patch) shipped an outdated AnimatorController (152 KB vs
+// MLBB 22.1.88's 171 KB) and old ObjectOption2 schema (264 B vs 252 B) without
+// DynamicBonesV5 or taunt02/03, causing Freya Ardent Blaze to fail in matches.
+// Pin Vemozky / Ryuu's updated post-patch packs verified against MLBB 22.1.88.
+{
+  const freya = outHeroes.find(h => norm(h.name) === 'freya');
+  const ardent = freya?.skins.find(s => norm(s.name) === 'ardentblaze');
+  const prime = freya?.skins.find(s => norm(s.name) === 'blazeofdawn');
+  if (ardent) {
+    ardent.url = 'https://sfile.co/8DoPx2eupkj';
+    ardent.urlKind = 'default';
+    ardent.packRole = 'target';
+    ardent.alternates = [];
+    ardent.flags = (ardent.flags || []).filter(f => f !== 'source-offline');
+  }
+  if (prime) {
+    prime.url = 'https://sfile.co/nh5E8tfwZU0';
+    prime.urlKind = 'default';
+    prime.packRole = 'target';
+    prime.alternates = [
+      'https://sfile.co/gbaEZl7lVvb',
+      'https://sfile.co/ZTtSugp558V',
+    ];
+    prime.flags = (prime.flags || []).filter(f => f !== 'source-offline');
+  }
+}
+
 outHeroes.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
 const allSkins = outHeroes.flatMap(h => h.skins.map(s => ({ ...s, heroName: h.name, heroId: h.id, heroTier: h.role })));
