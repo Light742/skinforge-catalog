@@ -491,16 +491,23 @@ for (const entry of Array.isArray(extraSourcesList) ? extraSourcesList : []) {
 // 22.1.88 M8 release patch) shipped an outdated AnimatorController (152 KB vs
 // MLBB 22.1.88's 171 KB) and old ObjectOption2 schema (264 B vs 252 B) without
 // DynamicBonesV5 or taunt02/03, causing Freya Ardent Blaze to fail in matches.
-// Pin Vemozky / Ryuu's updated post-patch packs verified against MLBB 22.1.88.
+// In addition, Freya's Basic skin ("Dark Rose", hero_freya_skin01_add) shares
+// Default's next_freya_* skill effects, so players owning Dark Rose got Ardent
+// Blaze skill effects on the original Valkyrie/Dark Rose 3D model when only
+// hero_freya_skin was replaced. Pin our verified unified Default+Basic MLBB
+// 22.1.88 Ardent Blaze pack (hosted on GitHub Releases CDN, sfile fallback) and
+// Vemozky / Ryuu's updated post-patch Blaze of Dawn packs.
 {
   const freya = outHeroes.find(h => norm(h.name) === 'freya');
   const ardent = freya?.skins.find(s => norm(s.name) === 'ardentblaze');
   const prime = freya?.skins.find(s => norm(s.name) === 'blazeofdawn');
   if (ardent) {
-    ardent.url = 'https://sfile.co/8DoPx2eupkj';
+    ardent.url = 'https://github.com/Light742/skinforge-catalog/releases/download/packs-v1/Freya-M8-Ardent-Blaze-Default-Basic-MLBB22.zip';
     ardent.urlKind = 'default';
     ardent.packRole = 'target';
-    ardent.alternates = [];
+    ardent.alternates = [
+      'https://sfile.co/8DoPx2eupkj',
+    ];
     ardent.flags = (ardent.flags || []).filter(f => f !== 'source-offline');
   }
   if (prime) {
